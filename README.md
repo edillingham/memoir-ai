@@ -4,6 +4,17 @@ A self-hosted, offline AI memoir interviewer with local language
 generation, speech recognition, speech synthesis, and automatic
 conversation archiving.
 
+This is a personal side project developed on a machine where only CPU 
+inference was available, hence the underpowered models used by default.
+Feel free to provision more powerful models that fit your hardware.
+
+## Features
+
+- Fully offline operation
+- Integrated text-to-speech via PocketTTS
+- Integrated speech synthesis via Whisper
+- Conversation archiving
+
 ## Prerequisites
 
 - Linux x86-64
@@ -63,17 +74,14 @@ Open WebUI.
 
 ## Changing Models
 
-To download another language model:
+Models are pulled from [Ollama](https://ollama.com). To download another language model:
 
     ./pull-model.sh MODEL:TAG
 
-Edit Memoir Interviewer in Open WebUI and select the downloaded
-model as its base model to retain the interviewer configuration.
+Edit the "Memoir Interviewer" workspace in Open WebUI and select the downloaded model as its base model to update the interviewer configuration.
 
 For alternative speech recognition or synthesis models, provision
-compatible local assets and update the corresponding paths in .env.
-
-See .env.example for available settings.
+compatible local assets and update the corresponding paths in `.env`. See `.env.example` for available settings.
 
 Recreate the containers after changing environment variables:
 
@@ -105,10 +113,11 @@ Only one automatic archival timer per Linux user is supported.
 
 ## Privacy and Offline Operation
 
-Model provisioning requires internet access.
+This solution is intended to run offline only during normal use. Model
+provisioning requires internet access.
 
 During normal operation, AI services use an internal Docker network.
-The application is exposed through a localhost-only nginx proxy.
+OpenWebUI is exposed through a localhost-only nginx proxy.
 
 The model download helper temporarily enables internet access for
 Ollama and disconnects it when finished.
@@ -126,3 +135,9 @@ Back up the following separately:
 Recreating containers does not delete these directories.
 
 Do not delete runtime data when updating or rebuilding the application.
+
+# TODO
+
+- Multi-tenancy
+- Configurable voices
+- Archive post-processing
