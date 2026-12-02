@@ -23,6 +23,7 @@ services:
       WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
       DO_NOT_TRACK: "true"
       ANONYMIZED_TELEMETRY: "false"
+      ENABLE_FOLLOW_UP_GENERATION: "false"
     volumes:
       - ./data/open-webui:/app/backend/data
     networks:

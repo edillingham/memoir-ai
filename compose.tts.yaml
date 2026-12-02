@@ -2,7 +2,7 @@ services:
   pocket-tts:
     image: ubuntu@sha256:73b999393d07f2bf65a40373778a44dc9a6d54ad7718d29247d8ff9413c4d6a8
     pull_policy: never
-    container_name: memoir-pocket-tts-test
+    container_name: memoir-pocket-tts
     restart: unless-stopped
     mem_limit: 3g
     cpus: 8
@@ -32,7 +32,7 @@ services:
   tts-adapter:
     image: ghcr.io/open-webui/open-webui@sha256:d6c085678f7e3f474aa2a92ac9831cb68759dcfd951de250ebbb37dac5cd0255
     pull_policy: never
-    container_name: memoir-tts-adapter-test
+    container_name: memoir-tts-adapter
     restart: unless-stopped
     mem_limit: 256m
     cpus: 1
@@ -40,7 +40,7 @@ services:
     entrypoint: ["python"]
     command: ["-u", "server.py"]
     environment:
-      POCKET_TTS_URL: http://memoir-pocket-tts-test:8000/tts
+      POCKET_TTS_URL: http://memoir-pocket-tts:8000/tts
     volumes:
       - ./tts-adapter:/app/tts-adapter:ro
     healthcheck:

@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 POCKET_TTS_URL = os.environ.get(
     "POCKET_TTS_URL",
-    "http://memoir-pocket-tts-test:8000/tts"
+    "http://memoir-pocket-tts:8000/tts"
 )
 
 

@@ -92,7 +92,7 @@ audio["stt"].update({
 # Configure Pocket TTS through the local adapter.
 audio["tts"].update({
     "ENGINE": "openai",
-    "OPENAI_API_BASE_URL": "http://memoir-tts-adapter-test:8001/v1",
+    "OPENAI_API_BASE_URL": "http://memoir-tts-adapter:8001/v1",
     "OPENAI_API_KEY": "local",
     "OPENAI_PARAMS": {},
     "MODEL": "tts-1",
