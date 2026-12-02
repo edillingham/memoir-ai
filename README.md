@@ -23,11 +23,19 @@ Run:
 
     ./install.sh
 
-Start the application:
+The installer downloads the required assets, provisions the selected
+language model, and starts the application.
 
-    docker compose -f compose.yaml -f compose.tts.yaml up -d --pull never
+Open http://127.0.0.1:3000 in your browser. Initial startup may take
+several minutes.
 
-Open http://127.0.0.1:3000 in your browser.
+Create a local administrator account, then run:
+
+    ./scripts/configure-webui.py
+
+Enter your local administrator credentials when prompted.
+
+Refresh the browser, select Memoir Interviewer, and start a conversation.
 
 ## Default Models
 
@@ -38,14 +46,20 @@ Open http://127.0.0.1:3000 in your browser.
 
 ## Interviewer Configuration
 
-Create a custom model in Open WebUI using your selected Ollama model
-as its base model.
+The configuration script creates the interviewer and configures
+local speech recognition and synthesis.
 
-Use the system prompt from config/interviewer.md.
+The interviewer definition is maintained in:
 
-Recommended inference parameters are provided in
-config/interviewer-params.json. Adjust these to suit your hardware
-and selected model.
+- config/interviewer.md
+- config/interviewer-params.json
+- config/interviewer-capabilities.json
+
+Existing interviewer definitions are preserved when the script
+is rerun. Audio configuration is reapplied.
+
+After installation, interviewer settings can be adjusted through
+Open WebUI.
 
 ## Changing Models
 
@@ -53,7 +67,8 @@ To download another language model:
 
     ./pull-model.sh MODEL:TAG
 
-Select the downloaded model in Open WebUI.
+Edit Memoir Interviewer in Open WebUI and select the downloaded
+model as its base model to retain the interviewer configuration.
 
 For alternative speech recognition or synthesis models, provision
 compatible local assets and update the corresponding paths in .env.

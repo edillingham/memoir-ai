@@ -40,8 +40,8 @@ while IFS= read -r image; do
     docker pull "$image"
 done <<< "$images"
 
-# Start Ollama for model provisioning
-"${COMPOSE[@]}" up -d --no-deps --pull never ollama
+# Start the stack and create networks for model provisioning
+"${COMPOSE[@]}" up -d --pull never
 
 # Resolve the selected model from the Compose environment
 MODEL=$("${COMPOSE[@]}" config --environment | sed -n 's/^OLLAMA_MODEL=//p')
@@ -69,5 +69,7 @@ VERIFY
 fi
 
 echo "Installation complete."
-echo "Start the application with:"
-echo "docker compose -f compose.yaml -f compose.tts.yaml up -d --pull never"
+echo "Once Open WebUI is ready:"
+echo "1. Open http://127.0.0.1:3000 and create a local administrator account."
+echo "2. Run ./scripts/configure-webui.py"
+echo "3. Select Memoir Interviewer and start a conversation."

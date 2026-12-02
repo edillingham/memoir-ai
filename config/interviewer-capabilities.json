@@ -1,0 +1,14 @@
+{
+  "vision": false,
+  "file_upload": false,
+  "web_search": true,
+  "image_generation": true,
+  "video_generation": true,
+  "code_interpreter": false,
+  "terminal": false,
+  "citations": false,
+  "status_updates": false,
+  "usage": true,
+  "memory": true,
+  "builtin_tools": false
+}
