@@ -107,9 +107,13 @@ Archives are stored in archive/interviews.
 
 Only one automatic archival timer per Linux user is supported.
 
-## Stopping the Application
+## Starting and Stopping the Application
 
-    docker compose -f compose.yaml -f compose.tts.yaml down
+    # start
+    ./memoir-up.sh
+
+    # stop
+    ./memoir-down.sh
 
 ## Privacy and Offline Operation
 
