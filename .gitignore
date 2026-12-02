@@ -1,0 +1,29 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Personal data and generated assets
+/data/
+/archive/
+/downloads/
+/backups/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local backups and temporary files
+*.bak
+*.tmp
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# Editor and OS artifacts
+.idea/
+.vscode/
+.DS_Store

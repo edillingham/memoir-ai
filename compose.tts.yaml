@@ -1,0 +1,51 @@
+services:
+  pocket-tts:
+    image: ubuntu@sha256:73b999393d07f2bf65a40373778a44dc9a6d54ad7718d29247d8ff9413c4d6a8
+    pull_policy: never
+    container_name: memoir-pocket-tts-test
+    restart: unless-stopped
+    mem_limit: 3g
+    cpus: 8
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HF_HOME: /data/cache
+      HF_HUB_CACHE: /data/cache/hub
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - ./downloads/pocket-tts:/opt/pocket-tts:ro
+      - ./data/pocket-tts:/data
+    command:
+      - /opt/pocket-tts/pocket-tts-3.3.0-x86_64-unknown-linux-gnu/pocket-tts
+      - serve
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --config
+      - ${POCKET_TTS_CONFIG:-/data/config/english_2026-09-offline.yaml}
+      - --default-voice
+      - ${POCKET_TTS_VOICE:-/data/voices/alba.safetensors}
+    networks:
+      - memoir-network
+
+  tts-adapter:
+    image: ghcr.io/open-webui/open-webui@sha256:d6c085678f7e3f474aa2a92ac9831cb68759dcfd951de250ebbb37dac5cd0255
+    pull_policy: never
+    container_name: memoir-tts-adapter-test
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 1
+    working_dir: /app/tts-adapter
+    entrypoint: ["python"]
+    command: ["-u", "server.py"]
+    environment:
+      POCKET_TTS_URL: http://memoir-pocket-tts-test:8000/tts
+    volumes:
+      - ./tts-adapter:/app/tts-adapter:ro
+    healthcheck:
+      disable: true
+    depends_on:
+      - pocket-tts
+    networks:
+      - memoir-network

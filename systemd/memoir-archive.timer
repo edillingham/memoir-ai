@@ -1,0 +1,12 @@
+[Unit]
+Description=Automatically archive memoir interviews
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+OnUnitInactiveSec=5min
+Persistent=true
+Unit=memoir-archive.service
+
+[Install]
+WantedBy=timers.target

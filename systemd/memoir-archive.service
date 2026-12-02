@@ -1,0 +1,6 @@
+[Unit]
+Description=Archive Open WebUI memoir interviews
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 @PROJECT_ROOT@/scripts/memoir_archive.py

@@ -1,0 +1,52 @@
+name: memoir-ai
+
+services:
+  ollama:
+    image: ollama/ollama@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592
+    container_name: memoir-ollama
+    restart: unless-stopped
+    volumes:
+      - ./data/ollama:/root/.ollama
+    networks:
+      - memoir-network
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui@sha256:d6c085678f7e3f474aa2a92ac9831cb68759dcfd951de250ebbb37dac5cd0255
+    container_name: memoir-webui
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-/app/backend/data/cache/whisper/models/base}
+      WHISPER_COMPUTE_TYPE: int8
+      OLLAMA_BASE_URL: http://ollama:11434
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
+      DO_NOT_TRACK: "true"
+      ANONYMIZED_TELEMETRY: "false"
+    volumes:
+      - ./data/open-webui:/app/backend/data
+    networks:
+      - memoir-network
+
+
+  proxy:
+    image: nginx@sha256:33e0bbc7ca9ecf108140af6288c7c9d1ecc77548cbfd3952fd8466a75edefe57
+    container_name: memoir-proxy
+    restart: unless-stopped
+    depends_on:
+      - open-webui
+    ports:
+      - "127.0.0.1:3000:8080"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - memoir-network
+      - memoir-access
+
+networks:
+  memoir-network:
+    driver: bridge
+    internal: true
+
+  memoir-access:
+    driver: bridge

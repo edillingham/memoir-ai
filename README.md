@@ -1,0 +1,113 @@
+# Memoir AI
+
+A self-hosted, offline AI memoir interviewer with local language
+generation, speech recognition, speech synthesis, and automatic
+conversation archiving.
+
+## Prerequisites
+
+- Linux x86-64
+- Docker Engine with Docker Compose
+- Bash, curl, Python 3, OpenSSL, tar, and sha256sum
+- Internet access during initial provisioning
+- Sufficient RAM and disk space for the selected models
+
+## Installation
+
+Optionally copy .env.example to .env and customize the model settings.
+If creating .env manually, generate a WEBUI_SECRET_KEY using:
+
+    openssl rand -hex 32
+
+Run:
+
+    ./install.sh
+
+Start the application:
+
+    docker compose -f compose.yaml -f compose.tts.yaml up -d --pull never
+
+Open http://127.0.0.1:3000 in your browser.
+
+## Default Models
+
+- Language model: Qwen2.5 3B via Ollama
+- Speech recognition: Faster Whisper Base
+- Speech synthesis: Pocket TTS English 2026-09
+- Voice: Alba
+
+## Interviewer Configuration
+
+Create a custom model in Open WebUI using your selected Ollama model
+as its base model.
+
+Use the system prompt from config/interviewer.md.
+
+Recommended inference parameters are provided in
+config/interviewer-params.json. Adjust these to suit your hardware
+and selected model.
+
+## Changing Models
+
+To download another language model:
+
+    ./pull-model.sh MODEL:TAG
+
+Select the downloaded model in Open WebUI.
+
+For alternative speech recognition or synthesis models, provision
+compatible local assets and update the corresponding paths in .env.
+
+See .env.example for available settings.
+
+Recreate the containers after changing environment variables:
+
+    ./rebuild-stack.sh
+
+The installer provisions the default speech assets. Alternative
+speech assets must currently be provisioned manually.
+
+## Automatic Archiving
+
+Install the user-level systemd archival timer:
+
+    ./scripts/install-archive-timer.sh
+
+This archives conversations every five minutes while the timer
+is active.
+
+To archive conversations manually:
+
+    python3 scripts/memoir_archive.py
+
+Archives are stored in archive/interviews.
+
+Only one automatic archival timer per Linux user is supported.
+
+## Stopping the Application
+
+    docker compose -f compose.yaml -f compose.tts.yaml down
+
+## Privacy and Offline Operation
+
+Model provisioning requires internet access.
+
+During normal operation, AI services use an internal Docker network.
+The application is exposed through a localhost-only nginx proxy.
+
+The model download helper temporarily enables internet access for
+Ollama and disconnects it when finished.
+
+## Data Preservation
+
+Personal data and generated assets are excluded from Git.
+
+Back up the following separately:
+
+- .env
+- data/
+- archive/
+
+Recreating containers does not delete these directories.
+
+Do not delete runtime data when updating or rebuilding the application.
