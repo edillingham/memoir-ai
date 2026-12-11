@@ -4,21 +4,23 @@ A self-hosted, offline AI memoir interviewer with local language
 generation, speech recognition, speech synthesis, and automatic
 conversation archiving.
 
-This is a personal side project developed on a machine where only CPU 
-inference was available, hence the underpowered models used by default.
-Feel free to provision more powerful models that fit your hardware.
+This project was originally developed for CPU inference and now
+uses NVIDIA GPU acceleration for language model inference.
+Choose models appropriate for your available hardware.
 
 ## Features
 
 - Fully offline operation
 - Integrated text-to-speech via PocketTTS
-- Integrated speech synthesis via Whisper
+- Integrated speech recognition via Whisper
 - Conversation archiving
 
 ## Prerequisites
 
 - Linux x86-64
 - Docker Engine with Docker Compose
+- NVIDIA GPU, compatible drivers, and NVIDIA Container Toolkit
+  (remove `gpus: all` from `compose.yaml` for CPU-only operation)
 - Bash, curl, Python 3, OpenSSL, tar, and sha256sum
 - Internet access during initial provisioning
 - Sufficient RAM and disk space for the selected models
@@ -97,7 +99,12 @@ Install the user-level systemd archival timer:
     ./scripts/install-archive-timer.sh
 
 This archives conversations every five minutes while the timer
-is active.
+is active. Only conversations associated exclusively with the
+`memoir-interviewer` model ID are archived. Conversations using
+other model IDs are excluded.
+
+Archives are versioned. Deleting a conversation in Open WebUI
+does not delete its existing archive.
 
 To archive conversations manually:
 
