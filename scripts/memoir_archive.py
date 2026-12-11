@@ -122,7 +122,11 @@ def main():
             tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             if not {'chat', 'chat_message'}.issubset(tables):
                 raise RuntimeError('Expected chat and chat_message tables are missing')
-            chats = read_rows(conn, 'chat')
+            chats = [
+                chat for chat in read_rows(conn, 'chat')
+                if (parsed(chat.get('chat')) or {}).get('models')
+                == ['memoir-interviewer']
+            ]
             exported = unchanged = 0
             for chat in chats:
                 chat_id = str(chat['id'])
