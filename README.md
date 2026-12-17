@@ -103,8 +103,26 @@ is active. Only conversations associated exclusively with the
 `memoir-interviewer` model ID are archived. Conversations using
 other model IDs are excluded.
 
-Archives are versioned. Deleting a conversation in Open WebUI
-does not delete its existing archive.
+Archives are versioned. After each successful archival run,
+conversation archives absent from the Open WebUI database are
+moved to archive/deleted-interviews, preserving all revisions.
+
+Quarantined conversations are excluded from the active interview
+archive. No archive contents are permanently deleted.
+
+To preview reconciliation without modifying archives:
+
+    python3 scripts/memoir_archive.py --dry-run
+
+Reconciliation refuses to proceed against an empty database when
+active archives exist, or when quarantine destinations collide.
+
+After restoring an older database backup, review the reconciliation
+dry run before resuming automatic archiving.
+
+To run the reconciliation tests:
+
+    python3 -m unittest discover -s tests -v
 
 To archive conversations manually:
 

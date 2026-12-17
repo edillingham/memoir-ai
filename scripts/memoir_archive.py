@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Versioned, local, read-only Open WebUI conversation archiver."""
+import argparse
 import hashlib
 import json
 import os
@@ -12,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT / 'data/open-webui/webui.db'
 DEST = ROOT / 'archive/interviews'
+QUARANTINE = ROOT / 'archive/deleted-interviews'
 
 def timestamp(value):
     if value is None:
@@ -99,11 +101,86 @@ def conversation_order(chat, messages):
     other.sort(key=lambda m: (m.get('created_at') or 0, str(m.get('id') or '')))
     return active, other
 
+
+def archive_folder_name(chat_id):
+    return hashlib.sha256(
+        str(chat_id).encode('utf-8')
+    ).hexdigest()[:20]
+
+
+def reconcile_archives(chat_ids, dry_run=False):
+    """Quarantine archives whose chat IDs no longer exist."""
+    if not DEST.exists():
+        print('Reconciliation: no active archives.')
+        return
+
+    archived = [
+        path for path in sorted(DEST.iterdir())
+        if path.is_dir()
+        and not path.is_symlink()
+        and re.fullmatch(r'[0-9a-f]{20}', path.name)
+    ]
+
+    if not chat_ids and archived:
+        raise RuntimeError(
+            'Reconciliation refused: database contains no chats '
+            'but existing archives are present.'
+        )
+
+    expected = {
+        archive_folder_name(chat_id)
+        for chat_id in chat_ids
+    }
+
+    missing = [
+        path for path in archived
+        if path.name not in expected
+    ]
+
+    collisions = [
+        path for path in missing
+        if os.path.lexists(QUARANTINE / path.name)
+    ]
+
+    print(f'Reconciliation: {len(archived)} archived conversations')
+    print(f'Absent from database: {len(missing)}')
+    print(f'Destination collisions: {len(collisions)}')
+
+    if collisions:
+        raise RuntimeError(
+            'Reconciliation refused: quarantine destinations exist.'
+        )
+
+    if dry_run:
+        print('Dry run: no archives moved.')
+        return
+
+    if not missing:
+        return
+
+    QUARANTINE.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.chmod(QUARANTINE, 0o700)
+
+    for path in missing:
+        path.rename(QUARANTINE / path.name)
+
+    print(f'Quarantined conversations: {len(missing)}')
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        '--dry-run',
+        action='store_true',
+        help='Report archive reconciliation without writing files',
+    )
+    args = parser.parse_args()
+
     if not DB.is_file():
         raise SystemExit(f'Database not found: {DB}')
-    DEST.mkdir(parents=True, exist_ok=True, mode=0o700)
-    os.chmod(DEST, 0o700)
+    if not args.dry_run:
+        DEST.mkdir(parents=True, exist_ok=True, mode=0o700)
+        os.chmod(DEST, 0o700)
     # SQLite's online backup includes committed WAL transactions.
     with tempfile.TemporaryDirectory(prefix='memoir-snapshot-') as temp:
         snap = Path(temp) / 'webui.db'
@@ -122,8 +199,15 @@ def main():
             tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             if not {'chat', 'chat_message'}.issubset(tables):
                 raise RuntimeError('Expected chat and chat_message tables are missing')
+            all_chats = read_rows(conn, 'chat')
+            chat_ids = {str(chat['id']) for chat in all_chats}
+
+            if args.dry_run:
+                reconcile_archives(chat_ids, dry_run=True)
+                return
+
             chats = [
-                chat for chat in read_rows(conn, 'chat')
+                chat for chat in all_chats
                 if (parsed(chat.get('chat')) or {}).get('models')
                 == ['memoir-interviewer']
             ]
@@ -145,7 +229,7 @@ def main():
                 package['active_messages_rendered'] = active
                 package['non_active_message_ids'] = [m['id'] for m in other]
                 digest = hashlib.sha256(canonical(package)).hexdigest()
-                folder = DEST / hashlib.sha256(chat_id.encode('utf-8')).hexdigest()[:20]
+                folder = DEST / archive_folder_name(chat_id)
                 folder.mkdir(parents=True, exist_ok=True, mode=0o700)
                 os.chmod(folder, 0o700)
                 json_file = folder / f'{digest}.json'
@@ -180,6 +264,7 @@ def main():
                 print(f'Archived: {title} ({len(messages)} message rows) -> {folder.name}/{digest[:12]}...')
             print(f'Done: {exported} new/changed conversation(s), {unchanged} unchanged, {len(chats)} total.')
             print(f'Archive: {DEST}')
+            reconcile_archives(chat_ids)
         finally:
             conn.close()
 
