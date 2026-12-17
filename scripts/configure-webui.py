@@ -53,6 +53,46 @@ auth = request("/api/v1/auths/signin", {
 
 token = auth["token"]
 
+# Install or update the repository-managed recall Filter.
+filter_id = "memoir_interview_recall"
+
+function_payload = {
+    "id": filter_id,
+    "name": "Memoir Interview Recall",
+    "content": (
+        ROOT / "config/interviewer-recall.py"
+    ).read_text(),
+    "meta": {
+        "description": "Historical context from previous memoir interviews"
+    },
+}
+
+functions = request("/api/v1/functions/list", token=token)
+existing = next(
+    (f for f in functions if f["id"] == filter_id),
+    None,
+)
+
+function_path = f"/api/v1/functions/id/{filter_id}"
+
+if existing is None:
+    request("/api/v1/functions/create", function_payload, token)
+
+function = request(function_path, token=token)
+
+if function["content"] != function_payload["content"]:
+    function = request(
+        function_path + "/update", function_payload, token
+    )
+
+if function["is_active"]:
+    function = request(function_path + "/toggle", {}, token)
+
+if function.get("is_global"):
+    function = request(function_path + "/toggle/global", {}, token)
+
+print("Memoir recall Filter installed but disabled.")
+
 # Configure the interviewer if it does not already exist.
 params = json.loads(
     (ROOT / "config/interviewer-params.json").read_text()
@@ -62,7 +102,20 @@ params["system"] = (ROOT / "config/interviewer.md").read_text()
 models = request("/api/models", token=token)
 
 if any(m["id"] == "memoir-interviewer" for m in models["data"]):
-    print("Memoir Interviewer already exists; preserving it.")
+    model = request(
+        "/api/v1/models/model?id=memoir-interviewer",
+        token=token,
+    )
+
+    model["params"]["num_ctx"] = params["num_ctx"]
+
+    filter_ids = model["meta"].get("filterIds") or []
+    model["meta"]["filterIds"] = list(
+        dict.fromkeys([*filter_ids, filter_id])
+    )
+
+    request("/api/v1/models/model/update", model, token)
+    print("Memoir Interviewer recall configured.")
 else:
     model = request("/api/v1/models/create", {
         "id": "memoir-interviewer",
@@ -70,6 +123,7 @@ else:
         "base_model_id": base_model,
         "meta": {
             "description": "Local AI memoir interviewer",
+            "filterIds": [filter_id],
             "capabilities": json.loads(
                 (ROOT / "config/interviewer-capabilities.json").read_text()
             ),

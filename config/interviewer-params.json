@@ -3,7 +3,7 @@
   "temperature": 0.6,
   "max_tokens": 350,
   "stream_response": true,
-  "num_ctx": 4096,
+  "num_ctx": 49152,
   "think": false,
   "num_thread": 8
 }

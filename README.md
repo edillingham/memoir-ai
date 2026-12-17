@@ -152,3 +152,10 @@ Do not delete runtime data when updating or rebuilding the application.
 - Multi-tenancy
 - Configurable voices
 - Archive post-processing
+## Experimental cross-conversation recall
+
+Historical recall infrastructure is available but disabled by default
+because of unresolved factual attribution errors.
+
+See [Recall experiment](docs/RECALL-EXPERIMENT.md) for findings,
+implementation details, limitations, and future research directions.
