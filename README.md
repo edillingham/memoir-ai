@@ -52,7 +52,7 @@ Refresh the browser, select Memoir Interviewer, and start a conversation.
 
 ## Default Models
 
-- Language model: Qwen2.5 3B via Ollama
+- Language model: Gemma 4 12B via Ollama
 - Speech recognition: Faster Whisper Base
 - Speech synthesis: Pocket TTS English 2026-09
 - Voice: Alba
