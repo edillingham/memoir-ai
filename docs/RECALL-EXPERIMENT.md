@@ -2,8 +2,8 @@
 
 ## Status
 
-Experimental implementation complete.
-Production recall disabled due to insufficient attribution accuracy.
+Production trial active using Gemma 4 12B.
+Further recall development suspended pending practical usage.
 
 ## Objective
 
@@ -11,7 +11,7 @@ Provide the memoir interviewer with historical conversational
 context while preserving offline operation, responsiveness,
 and factual accuracy.
 
-## Validated
+## Gemma 3 baseline: validated
 
 - Gemma 3 12B supports the tested historical corpus at 48K context.
 - Initial context processing is slower than subsequent cached requests.
@@ -21,7 +21,7 @@ and factual accuracy.
 - Provisioning succeeds on repeated execution.
 - Historical context can be narrowed using a private search term.
 
-## Failed acceptance criteria
+## Gemma 3 baseline: failed acceptance criteria
 
 Recall accuracy is insufficient for production use.
 
@@ -43,7 +43,8 @@ Reducing the historical context did not establish reliable attribution.
 - scripts/test-archive-recall.py
 - scripts/test-archive-recall.sh
 
-The Filter is installed but disabled by provisioning.
+The Filter was initially disabled following the Gemma 3 experiment.
+Provisioning now enables it for the Gemma 4 production trial.
 Fresh-install provisioning has not been independently tested.
 
 ## Future investigation
@@ -54,5 +55,56 @@ Fresh-install provisioning has not been independently tested.
 - Separation of user-confirmed facts from model-generated inferences.
 - Evaluation of more capable models against attribution-specific tests.
 
-Do not enable production recall until attribution accuracy is
-demonstrably acceptable.
+Defer further investigation until practical usage demonstrates
+a need for additional recall mechanisms.
+
+
+## Gemma 4 evaluation (2026-12-17)
+
+Gemma 4 12B was evaluated using the existing standalone recall
+harness before deployment to Open WebUI.
+
+### Observations
+
+- Improved attribution compared with Gemma 3.
+- Accurate contextual recall of previous experiences.
+- Successful recognition of full names and nicknames in context.
+- Incomplete responses caused in part by the 1024-token generation limit.
+- Unsupported identity associations remain possible.
+- Strict evidence requirements can cause relevant omissions.
+- Exhaustive name-based queries remain unreliable.
+- Conversational corrections successfully resolve observed identity errors.
+
+### Production trial
+
+- Base model: gemma4:12b
+- Context window: 49152 tokens
+- Generation limit: 4096 tokens
+- Temperature: 0.2
+- Thinking: model default
+- Historical recall Filter: enabled, interviewer-specific
+- Deleted conversations: excluded from production recall
+- Researcher configuration: unchanged
+- Network isolation: unchanged
+
+Initial production testing demonstrated natural conversational
+continuity, useful historical recall, and subsequent responses
+approximately 5-6 times faster than the initial response.
+
+These are qualitative observations, not a systematic accuracy
+benchmark. Fresh-install provisioning remains independently untested.
+
+### Decision
+
+The production trial meets the immediate conversational objective
+well enough to justify continued use.
+
+Further prompt engineering, retrieval infrastructure, and model
+experimentation are deferred. Reassess based on actual interviewing
+experience rather than exhaustive recall benchmarks.
+
+The historical corpus will eventually exceed the available context
+budget. Address that limitation when it becomes consequential.
+
+The Gemma 4 model is selected by tag. Its manifest is not pinned
+or verified by the installer.

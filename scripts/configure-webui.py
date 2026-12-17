@@ -41,7 +41,7 @@ settings = dict(
     if "=" in line
 )
 
-base_model = settings.get("OLLAMA_MODEL") or "qwen2.5:3b"
+base_model = settings.get("OLLAMA_MODEL") or "gemma4:12b"
 whisper_model = settings.get("WHISPER_MODEL") or \
     "/app/backend/data/cache/whisper/models/base"
 
@@ -85,15 +85,15 @@ if function["content"] != function_payload["content"]:
         function_path + "/update", function_payload, token
     )
 
-if function["is_active"]:
+if not function["is_active"]:
     function = request(function_path + "/toggle", {}, token)
 
 if function.get("is_global"):
     function = request(function_path + "/toggle/global", {}, token)
 
-print("Memoir recall Filter installed but disabled.")
+print("Memoir recall Filter installed and enabled.")
 
-# Configure the interviewer if it does not already exist.
+# Create or update the interviewer.
 params = json.loads(
     (ROOT / "config/interviewer-params.json").read_text()
 )
@@ -107,7 +107,9 @@ if any(m["id"] == "memoir-interviewer" for m in models["data"]):
         token=token,
     )
 
-    model["params"]["num_ctx"] = params["num_ctx"]
+    model["base_model_id"] = base_model
+    model["params"].update(params)
+    model["params"].pop("think", None)
 
     filter_ids = model["meta"].get("filterIds") or []
     model["meta"]["filterIds"] = list(
@@ -115,7 +117,7 @@ if any(m["id"] == "memoir-interviewer" for m in models["data"]):
     )
 
     request("/api/v1/models/model/update", model, token)
-    print("Memoir Interviewer recall configured.")
+    print("Memoir Interviewer model, parameters and recall configured.")
 else:
     model = request("/api/v1/models/create", {
         "id": "memoir-interviewer",

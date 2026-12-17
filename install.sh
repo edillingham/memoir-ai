@@ -45,7 +45,7 @@ done <<< "$images"
 
 # Resolve the selected model from the Compose environment
 MODEL=$("${COMPOSE[@]}" config --environment | sed -n 's/^OLLAMA_MODEL=//p')
-MODEL="${MODEL:-qwen2.5:3b}"
+MODEL="${MODEL:-gemma4:12b}"
 
 ./pull-model.sh "$MODEL"
 

@@ -9,7 +9,7 @@ BASE = os.environ.get(
     "http://memoir-ollama:11434"
 ).rstrip("/")
 
-MODEL = "gemma3:12b"
+MODEL = os.environ.get("RECALL_MODEL", "gemma4:12b")
 CONTEXT = 49152
 
 archive = sys.stdin.read()
@@ -56,7 +56,7 @@ while True:
         "keep_alive": "10m",
         "options": {
             "num_ctx": CONTEXT,
-            "num_predict": 1024,
+            "num_predict": 4096,
             "temperature": 0.2
         }
     }

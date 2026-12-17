@@ -1,9 +1,8 @@
 {
   "custom_params": {},
-  "temperature": 0.6,
-  "max_tokens": 350,
+  "temperature": 0.2,
+  "max_tokens": 4096,
   "stream_response": true,
   "num_ctx": 49152,
-  "think": false,
   "num_thread": 8
 }

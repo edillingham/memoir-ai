@@ -154,8 +154,12 @@ Do not delete runtime data when updating or rebuilding the application.
 - Archive post-processing
 ## Experimental cross-conversation recall
 
-Historical recall infrastructure is available but disabled by default
-because of unresolved factual attribution errors.
+Historical recall is enabled on a trial basis using Gemma 4 12B
+with a 48K context window. Previous interviews provide conversational
+context without external services or additional inference passes.
+
+Recall is useful but not authoritative. Identity attribution errors
+and incomplete recollections remain possible.
 
 See [Recall experiment](docs/RECALL-EXPERIMENT.md) for findings,
 implementation details, limitations, and future research directions.

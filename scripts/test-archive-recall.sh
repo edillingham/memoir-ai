@@ -66,5 +66,7 @@ PY
 
 trap 'docker exec memoir-webui rm -f /tmp/memoir-recall-archive.txt /tmp/test-archive-recall.py' EXIT
 
-docker exec -it memoir-webui sh -c \
+docker exec -it \
+  -e RECALL_MODEL="${RECALL_MODEL:-gemma4:12b}" \
+  memoir-webui sh -c \
   'python3 -u /tmp/test-archive-recall.py < /tmp/memoir-recall-archive.txt'
