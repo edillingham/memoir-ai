@@ -1,6 +1,6 @@
 {
   "custom_params": {},
-  "temperature": 0.2,
+  "temperature": 0.6,
   "max_tokens": 4096,
   "stream_response": true,
   "num_ctx": 49152,

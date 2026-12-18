@@ -2,7 +2,7 @@
 
 ## Status
 
-Production trial active using Gemma 4 12B.
+Production trial transitioning to an abliterated Gemma 4 12B.
 Further recall development suspended pending practical usage.
 
 ## Objective
@@ -108,3 +108,41 @@ budget. Address that limitation when it becomes consequential.
 
 The Gemma 4 model is selected by tag. Its manifest is not pinned
 or verified by the installer.
+
+
+## Abliterated Gemma 4 trial (2026-12-18)
+
+The standard Gemma 4 model declined to engage with some sensitive
+autobiographical subjects, limiting its suitability as a private
+memoir interviewer.
+
+A third-party abliterated variant was evaluated through the Ollama
+CLI. Preliminary testing demonstrated greater willingness to engage
+with sensitive subjects and more natural, tactful follow-up questions.
+
+### Configuration
+
+- Base model: `hf.co/TrevorJS/gemma-4-12B-it-uncensored-GGUF:Q4_K_M`
+- Context window: 49152 tokens
+- Generation limit: 4096 tokens
+- Temperature: 0.6
+- Historical recall: enabled
+- Network isolation: unchanged
+
+The interviewer system prompt was consolidated to remove redundant
+instructions, standardize narrative perspective, encourage candid
+interviewing, and reinforce evidence-based historical attribution.
+
+The one-question rule and conversational boundaries are preserved.
+
+### Limitations
+
+- Long-context recall accuracy with this model remains unverified.
+- Historical identity and attribution errors remain unresolved.
+- Identity annotations remain a separate experiment.
+- The model is a third-party derivative selected by tag, not a
+  pinned or independently audited model artifact.
+- Fresh-install provisioning remains independently untested.
+
+Evaluate suitability through normal interviewing before undertaking
+further recall development.

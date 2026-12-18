@@ -41,7 +41,7 @@ settings = dict(
     if "=" in line
 )
 
-base_model = settings.get("OLLAMA_MODEL") or "gemma4:12b"
+base_model = settings.get("OLLAMA_MODEL") or "hf.co/TrevorJS/gemma-4-12B-it-uncensored-GGUF:Q4_K_M"
 whisper_model = settings.get("WHISPER_MODEL") or \
     "/app/backend/data/cache/whisper/models/base"
 

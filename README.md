@@ -52,7 +52,8 @@ Refresh the browser, select Memoir Interviewer, and start a conversation.
 
 ## Default Models
 
-- Language model: Gemma 4 12B via Ollama
+- Language model: Gemma 4 12B, third-party abliterated GGUF (Q4_K_M) via Ollama
+  - Model identifier: `hf.co/TrevorJS/gemma-4-12B-it-uncensored-GGUF:Q4_K_M`
 - Speech recognition: Faster Whisper Base
 - Speech synthesis: Pocket TTS English 2026-09
 - Voice: Alba
@@ -80,7 +81,11 @@ Models are pulled from [Ollama](https://ollama.com). To download another languag
 
     ./pull-model.sh MODEL:TAG
 
-Edit the "Memoir Interviewer" workspace in Open WebUI and select the downloaded model as its base model to update the interviewer configuration.
+Set `OLLAMA_MODEL` in `.env`, then run:
+
+    python3 scripts/configure-webui.py
+
+The repository-managed configuration is the source of truth. Changes made exclusively in Open WebUI may be overwritten during provisioning.
 
 For alternative speech recognition or synthesis models, provision
 compatible local assets and update the corresponding paths in `.env`. See `.env.example` for available settings.
@@ -172,7 +177,7 @@ Do not delete runtime data when updating or rebuilding the application.
 - Archive post-processing
 ## Experimental cross-conversation recall
 
-Historical recall is enabled on a trial basis using Gemma 4 12B
+Historical recall is enabled on a trial basis using an abliterated Gemma 4 12B
 with a 48K context window. Previous interviews provide conversational
 context without external services or additional inference passes.
 

@@ -9,7 +9,7 @@ BASE = os.environ.get(
     "http://memoir-ollama:11434"
 ).rstrip("/")
 
-MODEL = os.environ.get("RECALL_MODEL", "gemma4:12b")
+MODEL = os.environ.get("RECALL_MODEL", "hf.co/TrevorJS/gemma-4-12B-it-uncensored-GGUF:Q4_K_M")
 CONTEXT = 49152
 
 archive = sys.stdin.read()
